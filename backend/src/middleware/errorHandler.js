@@ -9,7 +9,7 @@ class AppError extends Error {
 }
 
 function notFoundHandler(req, res, next) {
-  next(new AppError(Route not found:  , 404));
+  next(new AppError("Route not found: " + req.method + " " + req.originalUrl, 404));
 }
 
 function errorHandler(err, req, res, next) {
