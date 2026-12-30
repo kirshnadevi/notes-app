@@ -1,28 +1,27 @@
-﻿const express = require("express");
+﻿// backend/src/app.js
+const express = require("express");
 const cors = require("cors");
 const pinoHttp = require("pino-http");
 const logger = require("./config/logger");
+const authRoutes = require("./routes/authRoutes");
+const notesRoutes = require("./routes/notesRoutes");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 
-const app = express();
 
+const app = express();
 app.use(cors());
 app.use(express.json({ limit: "2mb" }));
-app.use(
-  pinoHttp({
-    logger,
-    customLogLevel(req, res, err) {
-      if (res.statusCode >= 500 || err) return "error";
-      if (res.statusCode >= 400) return "warn";
-      return "info";
-    }
-  })
-);
+const path = require("path");
+app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+
+app.use(pinoHttp({ logger }));
 
 app.get("/api/health", (req, res) => {
-  req.log.info("Health check endpoint called");
   res.status(200).json({ status: "ok", service: "notes-app-backend" });
 });
+
+app.use("/api/auth", authRoutes);
+app.use("/api/notes", notesRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
